@@ -1,0 +1,31 @@
+# Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.env
+frontend/.env.local
+frontend/check_clerk.mjs
+
+# Python/FastAPI
+backend/.venv/
+backend/__pycache__/
+backend/tests/__pycache__/
+backend/.pytest_cache/
+backend/*.pyc
+backend/.env
+
+# Databases
+backend/creatordna_dev.db
+backend/creatordna_dev.db-journal
+
+# IDEs & System
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
