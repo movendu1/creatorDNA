@@ -74,3 +74,60 @@ class IngestionJobResponse(BaseModel):
 class CreatorDetailResponse(BaseModel):
     creator: CreatorResponse
     job: Optional[IngestionJobResponse] = None
+
+
+# CreatorAnalysis, Hook, & Framework schemas
+class CreatorAnalysisResponse(BaseModel):
+    id: UUID
+    creator_id: UUID
+    agent_type: str
+    result: Dict[str, Any]
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class HookPostResponse(BaseModel):
+    likes: int
+    comments: int
+    shares: int
+    views: int
+    posted_at: datetime
+    format_type: str
+
+    class Config:
+        from_attributes = True
+
+
+class HookResponse(BaseModel):
+    id: UUID
+    creator_id: UUID
+    hook_text: str
+    hook_type: str
+    post_id: Optional[UUID] = None
+    frequency_score: float
+    post: Optional[HookPostResponse] = None
+
+    class Config:
+        from_attributes = True
+
+
+class PaginatedHookResponse(BaseModel):
+    hooks: List[HookResponse]
+    total: int
+    page: int
+    size: int
+    pages: int
+
+
+class FrameworkResponse(BaseModel):
+    id: UUID
+    creator_id: UUID
+    name: str
+    steps: List[str]
+    example_post_id: Optional[UUID] = None
+
+    class Config:
+        from_attributes = True
+

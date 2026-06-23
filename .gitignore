@@ -8,16 +8,17 @@ frontend/.env.local
 frontend/check_clerk.mjs
 
 # Python/FastAPI
+**/__pycache__/
+*.pyc
 backend/.venv/
-backend/__pycache__/
-backend/tests/__pycache__/
 backend/.pytest_cache/
-backend/*.pyc
 backend/.env
+backend/scratch/
 
 # Databases
 backend/creatordna_dev.db
 backend/creatordna_dev.db-journal
+backend/chroma_db/
 
 # IDEs & System
 .idea/

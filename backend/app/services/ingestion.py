@@ -64,9 +64,12 @@ def run_ingestion_job(db: Session, creator_id: UUID, job_id: UUID):
         # Complete job
         job.status = "completed"
         job.completed_at = datetime.now(timezone.utc)
-        creator.status = "completed"
         db.commit()
-        logger.info(f"Ingestion job {job_id} completed successfully for creator {creator.handle}.")
+        logger.info(f"Ingestion job {job_id} completed successfully for creator {creator.handle}. Triggering analysis...")
+        
+        # Trigger analysis pipeline
+        from app.services.analysis_pipeline import execute_analysis_pipeline
+        execute_analysis_pipeline(creator.id, job.id)
 
     except Exception as e:
         db.rollback()

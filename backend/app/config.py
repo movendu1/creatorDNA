@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     ENABLE_MOCK_INGESTION: bool = True
     PORT: int = 8000
     HOST: str = "0.0.0.0"
+    OPENAI_API_KEY: str = ""
+    GEMINI_API_KEY: str = ""
 
     class Config:
         env_file = ".env"

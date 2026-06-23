@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import Column, String, DateTime, ForeignKey, Integer, Text, JSON
+from sqlalchemy import Column, String, DateTime, ForeignKey, Integer, Text, JSON, Float
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 from app.db.session import Base
@@ -31,6 +31,9 @@ class Creator(Base):
     user = relationship("User", back_populates="creators")
     posts = relationship("Post", back_populates="creator", cascade="all, delete-orphan")
     ingestion_jobs = relationship("IngestionJob", back_populates="creator", cascade="all, delete-orphan")
+    analyses = relationship("CreatorAnalysis", back_populates="creator", cascade="all, delete-orphan")
+    hooks = relationship("Hook", back_populates="creator", cascade="all, delete-orphan")
+    frameworks = relationship("Framework", back_populates="creator", cascade="all, delete-orphan")
 
 
 class Post(Base):
@@ -62,3 +65,43 @@ class IngestionJob(Base):
     error_message = Column(Text, nullable=True)
 
     creator = relationship("Creator", back_populates="ingestion_jobs")
+
+
+class CreatorAnalysis(Base):
+    __tablename__ = "creator_analysis"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    creator_id = Column(UUID(as_uuid=True), ForeignKey("creators.id", ondelete="CASCADE"), nullable=False)
+    agent_type = Column(String(50), nullable=False)  # hook, writing_style, storytelling, psychology, audience, engagement
+    result = Column(JSON, default={}, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+
+    creator = relationship("Creator", back_populates="analyses")
+
+
+class Hook(Base):
+    __tablename__ = "hooks"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    creator_id = Column(UUID(as_uuid=True), ForeignKey("creators.id", ondelete="CASCADE"), nullable=False)
+    hook_text = Column(Text, nullable=False)
+    hook_type = Column(String(50), nullable=False)  # contrarian, story, data, authority, curiosity-loop, prediction
+    post_id = Column(UUID(as_uuid=True), ForeignKey("posts.id", ondelete="SET NULL"), nullable=True)
+    frequency_score = Column(Float, default=0.0, nullable=False)
+
+    creator = relationship("Creator", back_populates="hooks")
+    post = relationship("Post")
+
+
+class Framework(Base):
+    __tablename__ = "frameworks"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    creator_id = Column(UUID(as_uuid=True), ForeignKey("creators.id", ondelete="CASCADE"), nullable=False)
+    name = Column(String(255), nullable=False)
+    steps = Column(JSON, default=[], nullable=False)
+    example_post_id = Column(UUID(as_uuid=True), ForeignKey("posts.id", ondelete="SET NULL"), nullable=True)
+
+    creator = relationship("Creator", back_populates="frameworks")
+    example_post = relationship("Post")
+

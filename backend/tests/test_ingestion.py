@@ -1,12 +1,19 @@
 import pytest
+from unittest.mock import patch
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from app.db.session import Base
 from app.models.models import User, Creator, IngestionJob, Post
 from app.services.ingestion import run_ingestion_job
 
+from sqlalchemy.pool import StaticPool
+
 TEST_DATABASE_URL = "sqlite:///:memory:"
-engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+engine = create_engine(
+    TEST_DATABASE_URL,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 @pytest.fixture(name="db_session")
@@ -45,7 +52,14 @@ def test_run_ingestion_job_mock_success(db_session):
     db_session.refresh(job)
 
     # 4. Run ingestion (since ENABLE_MOCK_INGESTION is true in Config defaults, this should run successfully)
-    run_ingestion_job(db_session, creator.id, job.id)
+    def mock_execute(creator_id, job_id):
+        c = db_session.query(Creator).filter(Creator.id == creator_id).first()
+        if c:
+            c.status = "completed"
+            db_session.commit()
+
+    with patch("app.services.analysis_pipeline.execute_analysis_pipeline", side_effect=mock_execute):
+        run_ingestion_job(db_session, creator.id, job.id)
 
     # Re-fetch creator and job
     db_session.refresh(creator)
